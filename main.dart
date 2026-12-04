@@ -124,3 +124,93 @@ class _GameState extends State<Game> with SingleTickerProviderStateMixin {
         child: LayoutBuilder(builder: (ctx, c) {
           size = Size(c.maxWidth, c.maxHeight);
           final ground = c.maxHeight * 0.72;
+          final lv = levels[level];
+          return Stack(children: [
+            Positioned(
+                left: 0,
+                right: 0,
+                top: ground,
+                bottom: 0,
+                child: Container(color: const Color(0xFF7CB342))),
+            Positioned(
+              top: 50,
+              left: 20,
+              right: 20,
+              child: Column(children: [
+                Text('المرحلة ${level + 1}: ${lv.name}',
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                    value: (dist / goal).clamp(0.0, 1.0).toDouble(),
+                    minHeight: 10),
+                const SizedBox(height: 4),
+                const Text('اضغط على الشاشة للقفز'),
+              ]),
+            ),
+            Positioned(
+                left: px,
+                top: ground - pSize + y,
+                child: const Text('🏃', style: TextStyle(fontSize: pSize))),
+            for (final o in obs)
+              Positioned(
+                  left: o.x,
+                  top: ground - oSize,
+                  child: Text(lv.obstacle,
+                      style: const TextStyle(fontSize: oSize))),
+            if (state != 'playing') overlay(),
+          ]);
+        }),
+      ),
+    );
+  }
+
+  Widget overlay() {
+    if (state == 'intro') {
+      return Container(
+        color: Colors.black54,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(24),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Text('🏃', style: TextStyle(fontSize: 80)),
+          const SizedBox(height: 12),
+          const Text(
+            'مرحباً أنا مبشر!\nساعدني عشان أصل لحبيبي عادل\nوأقضي معه ليلة 🌙',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                height: 1.5),
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: () => setState(() => reset()),
+            child: const Text('يلا نبدأ!'),
+          ),
+        ]),
+      );
+    }
+    final won = state == 'won';
+    return Container(
+      color: Colors.black54,
+      alignment: Alignment.center,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(won ? '🎉 وصل مبشر إلى عادل!' : levels[level].fail,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        ElevatedButton(
+          onPressed: () => setState(() {
+            if (won) level = 0;
+            reset();
+          }),
+          child: Text(won ? 'العب من جديد' : 'حاول مرة ثانية'),
+        ),
+      ]),
+    );
+  }
+}
